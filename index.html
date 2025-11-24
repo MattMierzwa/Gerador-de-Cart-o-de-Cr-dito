@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Cartão de Crédito</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(44, 62, 80, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            z-index: -1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        .card-preview {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .card-preview:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-preview::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .card-logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .card-type {
+            font-size: 1.5rem;
+        }
+        
+        .card-number {
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            text-align: center;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        
+        .card-holder, .card-expiry, .card-cvv {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+        
+        .card-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        select, button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 15px;
+        }
+        
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--secondary);
+        }
+        
+        button {
+            background: var(--secondary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .disclaimer {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            button {
+                grid-column: span 1;
+            }
+            
+            .card-number {
+                font-size: 1.4rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements" id="floatingElements"></div>
+    
+    <div class="container">
+        <header>
+            <h1>Gerador de Cartão de Crédito</h1>
+            <p class="subtitle">Gere números de cartão válidos para testes e desenvolvimento</p>
+        </header>
+        
+        <div class="card-preview" id="cardPreview">
+            <div class="card-header">
+                <div class="card-logo">BANCO VIRTUAL</div>
+                <div class="card-type" id="cardType">VISA</div>
+            </div>
+            
+            <div class="card-number" id="cardNumber">**** **** **** ****</div>
+            
+            <div class="card-details">
+                <div class="card-holder">
+                    <div class="card-label">TITULAR DO CARTÃO</div>
+                    <div class="card-value">FULANO DA SILVA</div>
+                </div>
+                
+                <div class="card-expiry">
+                    <div class="card-label">VÁLIDO ATÉ</div>
+                    <div class="card-value" id="cardExpiry">MM/AA</div>
+                </div>
+                
+                <div class="card-cvv">
+                    <div class="card-label">CVV</div>
+                    <div class="card-value" id="cardCvv">***</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="cardBrand">Bandeira do Cartão</label>
+                <select id="cardBrand">
+                    <option value="visa">Visa</option>
+                    <option value="mastercard">Mastercard</option>
+                    <option value="amex">American Express</option>
+                    <option value="discover">Discover</option>
+                    <option value="diners">Diners Club</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="cardQuantity">Quantidade de Cartões</label>
+                <select id="cardQuantity">
+                    <option value="1">1 Cartão</option>
+                    <option value="3">3 Cartões</option>
+                    <option value="5">5 Cartões</option>
+                </select>
+            </div>
+            
+            <button id="generateBtn">
+                <span>Gerar Cartão</span>
+            </button>
+        </div>
+        
+        <div class="disclaimer">
+            <p><strong>Aviso:</strong> Estes são números de cartão gerados apenas para fins de teste e desenvolvimento. Eles não são válidos para transações reais. Não utilize informações de cartão real em ambientes de teste.</p>
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const cardPreview = document.getElementById('cardPreview');
+        const cardType = document.getElementById('cardType');
+        const cardNumber = document.getElementById('cardNumber');
+        const cardExpiry = document.getElementById('cardExpiry');
+        const cardCvv = document.getElementById('cardCvv');
+        const cardBrand = document.getElementById('cardBrand');
+        const cardQuantity = document.getElementById('cardQuantity');
+        const generateBtn = document.getElementById('generateBtn');
+        const floatingElements = document.getElementById('floatingElements');
+
+        // Sons
+        const clickSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
+        const successSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
+        
+        // Criar elementos flutuantes
+        function createFloatingElements() {
+            for (let i = 0; i < 15; i++) {
+                const element = document.createElement('div');
+                element.classList.add('floating-element');
+                
+                const size = Math.random() * 60 + 20;
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                
+                element.style.left = `${Math.random() * 100}vw`;
+                element.style.animationDuration = `${Math.random() * 20 + 10}s`;
+                element.style.animationDelay = `${Math.random() * 5}s`;
+                element.style.opacity = Math.random() * 0.5 + 0.1;
+                
+                floatingElements.appendChild(element);
+            }
+        }
+
+        // Algoritmo de Luhn para validar números de cartão
+        function luhnCheck(num) {
+            let arr = (num + '')
+                .split('')
+                .reverse()
+                .map(x => parseInt(x));
+            let lastDigit = arr.splice(0, 1)[0];
+            let sum = arr.reduce((acc, val, i) => (i % 2 !== 0 ? acc + val : acc + ((val * 2) % 9) || 9), 0);
+            sum += lastDigit;
+            return sum % 10 === 0;
+        }
+
+        // Gerar número de cartão válido
+        function generateCardNumber(brand) {
+            let prefix;
+            let length;
+            
+            switch(brand) {
+                case 'visa':
+                    prefix = '4';
+                    length = 16;
+                    break;
+                case 'mastercard':
+                    prefix = '5' + Math.floor(1 + Math.random() * 5);
+                    length = 16;
+                    break;
+                case 'amex':
+                    prefix = '3' + (Math.random() > 0.5 ? '4' : '7');
+                    length = 15;
+                    break;
+                case 'discover':
+                    prefix = '6011';
+                    length = 16;
+                    break;
+                case 'diners':
+                    prefix = '3' + (Math.random() > 0.5 ? '6' : '0');
+                    length = 14;
+                    break;
+                default:
+                    prefix = '4';
+                    length = 16;
+            }
+            
+            let cardNumber = prefix;
+            
+            // Preencher com números aleatórios
+            while (cardNumber.length < length - 1) {
+                cardNumber += Math.floor(Math.random() * 10);
+            }
+            
+            // Calcular dígito verificador usando Luhn
+            let checkDigit = 0;
+            for (let i = 0; i < 10; i++) {
+                if (luhnCheck(cardNumber + i)) {
+                    checkDigit = i;
+                    break;
+                }
+            }
+            
+            return cardNumber + checkDigit;
+        }
+
+        // Gerar data de validade
+        function generateExpiryDate() {
+            const currentYear = new Date().getFullYear();
+            const year = currentYear + Math.floor(Math.random() * 5) + 1;
+            const month = Math.floor(Math.random() * 12) + 1;
+            return `${month.toString().padStart(2, '0')}/${year.toString().slice(2)}`;
+        }
+
+        // Gerar CVV
+        function generateCVV(brand) {
+            const length = brand === 'amex' ? 4 : 3;
+            let cvv = '';
+            for (let i = 0; i < length; i++) {
+                cvv += Math.floor(Math.random() * 10);
+            }
+            return cvv;
+        }
+
+        // Formatar número do cartão para exibição
+        function formatCardNumber(number) {
+            return number.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        // Atualizar visualização do cartão
+        function updateCardPreview() {
+            const brand = cardBrand.value;
+            const number = generateCardNumber(brand);
+            const expiry = generateExpiryDate();
+            const cvv = generateCVV(brand);
+            
+            // Atualizar elementos DOM
+            cardType.textContent = brand.toUpperCase();
+            cardNumber.textContent = formatCardNumber(number);
+            cardExpiry.textContent = expiry;
+            cardCvv.textContent = cvv;
+            
+            // Efeitos visuais
+            cardPreview.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                cardPreview.style.transform = 'scale(1)';
+            }, 200);
+            
+            // Efeito sonoro
+            successSound.play().catch(e => console.log("Erro ao reproduzir som: ", e));
+        }
+
+        // Event Listeners
+        generateBtn.addEventListener('click', () => {
+            // Efeito de clique
+            clickSound.play().catch(e => console.log("Erro ao reproduzir som: ", e));
+            generateBtn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                generateBtn.style.transform = 'scale(1)';
+            }, 150);
+            
+            // Gerar cartões
+            const quantity = parseInt(cardQuantity.value);
+            for (let i = 0; i < quantity; i++) {
+                setTimeout(updateCardPreview, i * 300);
+            }
+        });
+
+        // Inicialização
+        createFloatingElements();
+        updateCardPreview(); // Gerar um cartão inicial
+    </script>
+</body>
+</html>
